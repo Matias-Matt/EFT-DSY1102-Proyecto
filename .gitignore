@@ -37,3 +37,11 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Ajustes para trabajo en pareja y seguridad ###
+.idea/
+out/
+*.class
+Thumbs.db
+db.properties
+.env
