@@ -65,7 +65,7 @@
                     <execution>
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>com.example.sellocraft/com.example.sellocraft.HelloApplication</mainClass>
+                            <mainClass>cl.duoc.sellocraft.app.App</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>
