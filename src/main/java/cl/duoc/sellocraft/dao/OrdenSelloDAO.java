@@ -10,6 +10,8 @@ public interface OrdenSelloDAO {
 
     OrdenSello buscarPorCodigo(String codigo) throws PersistenciaException;
 
+    void insertar(OrdenSello orden) throws PersistenciaException;
+
     void actualizar(OrdenSello orden) throws  PersistenciaException;
 
     void eliminar(int idOrden) throws PersistenciaException;
