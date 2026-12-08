@@ -42,13 +42,14 @@ public class SelloManual extends OrdenSello {
         }
         this.material = mat;
     }
+
     @Override
     public int calcularValor() {
-        int costoUnitario = 1000 + (caracteres * 20);
+        int tarifa = 50;
         if ("polímero".equals(material)) {
-            costoUnitario += 300;
+            tarifa = 150;
         }
-        return costoUnitario * getCantidadUnidades();
+        return getCantidadUnidades() * caracteres * tarifa;
     }
 
     @Override
