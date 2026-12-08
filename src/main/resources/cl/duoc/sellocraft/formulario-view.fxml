@@ -1,14 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="CONTROLLER_NAME"
-            prefHeight="400.0" prefWidth="600.0">
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.duoc.sellocraft.controller.FormularioController"
+      spacing="12" prefWidth="460">
+    <padding>
+        <Insets top="20" right="24" bottom="20" left="24"/>
+    </padding>
 
-</AnchorPane>
+    <Label fx:id="lblTituloFormulario" text="Nueva Orden de Sello"
+           style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+    <GridPane hgap="12" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="130" prefWidth="140"/>
+            <ColumnConstraints hgrow="ALWAYS" prefWidth="260"/>
+        </columnConstraints>
+
+        <Label text="Código (SEL-XXXX):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtCodigo" promptText="Ej: SEL-0007" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Comprador:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbComprador" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="Descripción:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtDescripcion" promptText="Detalle del timbre o sello" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="Unidades (1-100):" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <Spinner fx:id="spnUnidades" editable="true" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+        <Label text="Estado:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbEstado" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+        <Label text="Tipo de Sello:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbTipoSello" maxWidth="Infinity" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <GridPane fx:id="paneManual" hgap="12" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="130" prefWidth="140"/>
+            <ColumnConstraints hgrow="ALWAYS" prefWidth="260"/>
+        </columnConstraints>
+
+        <Label text="Caracteres (1-500):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <Spinner fx:id="spnCaracteres" editable="true" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Material:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbMaterial" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <GridPane fx:id="paneAutomatico" hgap="12" vgap="10" visible="false" managed="false">
+        <columnConstraints>
+            <ColumnConstraints minWidth="130" prefWidth="140"/>
+            <ColumnConstraints hgrow="ALWAYS" prefWidth="260"/>
+        </columnConstraints>
+
+        <Label text="Tamaño:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbTamano" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Tinta:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbTinta" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <Label fx:id="lblValorEstimado" text="Valor estimado: $0"
+           style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Cancelar" onAction="#handleCancelar"/>
+        <Button text="Guardar Orden" onAction="#handleGuardar"
+                style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold;"/>
+    </HBox>
+</VBox>

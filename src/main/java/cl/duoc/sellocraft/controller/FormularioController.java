@@ -1,11 +1,202 @@
 package cl.duoc.sellocraft.controller;
 
+import cl.duoc.sellocraft.dao.PersistenciaException;
+import cl.duoc.sellocraft.model.*;
+import cl.duoc.sellocraft.repository.CompradorRepository;
+import cl.duoc.sellocraft.repository.OrdenSelloRepository;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Button;
+import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 
 public class FormularioController {
+
+    @FXML private Label lblTituloFormulario;
+    @FXML private TextField txtCodigo;
+    @FXML private ComboBox<Comprador> cmbComprador;
+    @FXML private TextField txtDescripcion;
+    @FXML private Spinner<Integer> spnUnidades;
+    @FXML private ComboBox<String> cmbEstado;
+    @FXML private ComboBox<String> cmbTipoSello;
+
+    @FXML private GridPane paneManual;
+    @FXML private Spinner<Integer> spnCaracteres;
+    @FXML private ComboBox<String> cmbMaterial;
+
+    @FXML private GridPane paneAutomatico;
+    @FXML private ComboBox<String> cmbTamano;
+    @FXML private ComboBox<String> cmbTinta;
+
+    @FXML private Label lblValorEstimado;
+
+    private final OrdenSelloRepository ordenRepository = new OrdenSelloRepository();
+    private final CompradorRepository compradorRepository = new CompradorRepository();
+
+    private OrdenSello ordenEditar;
+    private boolean guardadoExitoso = false;
+
+    @FXML
+    public void initialize() {
+        spnUnidades.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 100, 1));
+        spnCaracteres.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 500, 30));
+
+        cmbEstado.setItems(FXCollections.observableArrayList(OrdenSello.ESTADOS_VALIDOS));
+        cmbEstado.setValue("Pendiente");
+
+        cmbTipoSello.setItems(FXCollections.observableArrayList("MANUAL", "AUTOMATICO"));
+        cmbTipoSello.setValue("MANUAL");
+
+        cmbMaterial.setItems(FXCollections.observableArrayList("goma", "polímero"));
+        cmbMaterial.setValue("goma");
+
+        cmbTamano.setItems(FXCollections.observableArrayList("pequeño", "grande"));
+        cmbTamano.setValue("pequeño");
+
+        cmbTinta.setItems(FXCollections.observableArrayList("negra", "color"));
+        cmbTinta.setValue("negra");
+
+        cargarCompradores();
+
+        cmbTipoSello.setOnAction(e -> {
+            actualizarPanelTipo();
+            recalcularValor();
+        });
+        spnUnidades.valueProperty().addListener((obs, o, n) -> recalcularValor());
+        spnCaracteres.valueProperty().addListener((obs, o, n) -> recalcularValor());
+        cmbMaterial.setOnAction(e -> recalcularValor());
+        cmbTamano.setOnAction(e -> recalcularValor());
+        cmbTinta.setOnAction(e -> recalcularValor());
+
+        actualizarPanelTipo();
+        recalcularValor();
+    }
+
+    private void cargarCompradores() {
+        try {
+            cmbComprador.setItems(FXCollections.observableArrayList(compradorRepository.obtenerTodos()));
+            if (!cmbComprador.getItems().isEmpty()) {
+                cmbComprador.getSelectionModel().selectFirst();
+            }
+        } catch (PersistenciaException e) {
+            mostrarError("Error al cargar compradores", e.getMessage());
+        }
+    }
+
+    public void setOrdenEditar(OrdenSello orden) {
+        this.ordenEditar = orden;
+        if (orden == null) {
+            return;
+        }
+
+        lblTituloFormulario.setText("Editar Orden " + orden.getCodigo());
+        txtCodigo.setText(orden.getCodigo());
+        txtCodigo.setDisable(true);
+        txtDescripcion.setText(orden.getDescripcion());
+        spnUnidades.getValueFactory().setValue(orden.getCantidadUnidades());
+        cmbEstado.setValue(orden.getEstado());
+
+        for (Comprador c : cmbComprador.getItems()) {
+            if (c.getIdComprador() == orden.getComprador().getIdComprador()) {
+                cmbComprador.setValue(c);
+                break;
+            }
+        }
+
+        if (orden instanceof SelloManual manual) {
+            cmbTipoSello.setValue("MANUAL");
+            spnCaracteres.getValueFactory().setValue(manual.getCaracteres());
+            cmbMaterial.setValue(manual.getMaterial());
+        } else if (orden instanceof SelloAutomatico auto) {
+            cmbTipoSello.setValue("AUTOMATICO");
+            cmbTamano.setValue(auto.getTamano());
+            cmbTinta.setValue(auto.getTinta());
+        }
+
+        actualizarPanelTipo();
+        recalcularValor();
+    }
+
+    private void actualizarPanelTipo() {
+        boolean esManual = "MANUAL".equals(cmbTipoSello.getValue());
+        paneManual.setVisible(esManual);
+        paneManual.setManaged(esManual);
+        paneAutomatico.setVisible(!esManual);
+        paneAutomatico.setManaged(!esManual);
+    }
+
+    private void recalcularValor() {
+        int unidades = spnUnidades.getValue() != null ? spnUnidades.getValue() : 1;
+        int total;
+        if ("MANUAL".equals(cmbTipoSello.getValue())) {
+            int caracteres = spnCaracteres.getValue() != null ? spnCaracteres.getValue() : 1;
+            int tarifa = "polímero".equals(cmbMaterial.getValue()) ? 150 : 50;
+            total = unidades * caracteres * tarifa;
+        } else {
+            int tarifa = "grande".equals(cmbTamano.getValue()) ? 3500 : 2000;
+            int recargo = "color".equals(cmbTinta.getValue()) ? 500 : 0;
+            total = unidades * (tarifa + recargo);
+        }
+        lblValorEstimado.setText(String.format("Valor estimado: $%,d", total));
+    }
+
+    @FXML
+    private void handleGuardar() {
+        try {
+            String codigo = txtCodigo.getText();
+            Comprador comprador = cmbComprador.getValue();
+            String descripcion = txtDescripcion.getText();
+            int unidades = spnUnidades.getValue();
+            String estado = cmbEstado.getValue();
+            int idOrden = (ordenEditar != null) ? ordenEditar.getIdOrden() : 0;
+
+            OrdenSello ordenConstruida;
+            if ("MANUAL".equals(cmbTipoSello.getValue())) {
+                ordenConstruida = new SelloManual(
+                        idOrden, codigo, descripcion, unidades, estado, comprador,
+                        spnCaracteres.getValue(), cmbMaterial.getValue()
+                );
+            } else {
+                ordenConstruida = new SelloAutomatico(
+                        idOrden, codigo, descripcion, unidades, estado, comprador,
+                        cmbTamano.getValue(), cmbTinta.getValue()
+                );
+            }
+
+            if (ordenEditar == null) {
+                ordenRepository.guardar(ordenConstruida);
+            } else {
+                boolean pasaAActiva = "Finalizada".equalsIgnoreCase(ordenEditar.getEstado())
+                        && !"Finalizada".equalsIgnoreCase(estado);
+                ordenRepository.actualizar(ordenConstruida, pasaAActiva);
+            }
+
+            guardadoExitoso = true;
+            cerrarVentana();
+        } catch (ValidacionException | PersistenciaException e) {
+            mostrarError("No se pudo guardar la orden", e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleCancelar() {
+        cerrarVentana();
+    }
+
+    public boolean isGuardadoExitoso() {
+        return guardadoExitoso;
+    }
+
+    private void cerrarVentana() {
+        Stage stage = (Stage) txtCodigo.getScene().getWindow();
+        stage.close();
+    }
+
+    private void mostrarError(String titulo, String mensaje) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
+    }
 }
