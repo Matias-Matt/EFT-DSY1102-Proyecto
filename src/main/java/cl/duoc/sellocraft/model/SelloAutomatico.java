@@ -50,14 +50,15 @@ public class SelloAutomatico extends OrdenSello {
 
     @Override
     public int calcularValor() {
-        int costoUnitario = 2500;
+        int tarifa = 2000;              // pequeño
         if ("grande".equals(tamano)) {
-            costoUnitario += 1000;
+            tarifa = 3500;
         }
+        int recargo = 0;                // negra
         if ("color".equals(tinta)) {
-            costoUnitario += 500;
+            recargo = 500;
         }
-        return costoUnitario * getCantidadUnidades();
+        return getCantidadUnidades() * (tarifa + recargo);
     }
 
     @Override
