@@ -1,0 +1,36 @@
+.root {
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
+    -fx-background-color: #f4f6f9;
+}
+.header-bar {
+    -fx-background-color: #1e293b;
+    -fx-padding: 14 20;
+}
+.header-title {
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+.cupos-badge {
+    -fx-background-color: #334155;
+    -fx-text-fill: #f8fafc;
+    -fx-padding: 6 12;
+    -fx-background-radius: 6;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+.estado-pendiente {
+    -fx-background-color: #fef3c7;
+    -fx-text-fill: #92400e;
+    -fx-font-weight: bold;
+}
+.estado-proceso {
+    -fx-background-color: #e0f2fe;
+    -fx-text-fill: #075985;
+    -fx-font-weight: bold;
+}
+.estado-finalizada {
+    -fx-background-color: #dcfce7;
+    -fx-text-fill: #166534;
+    -fx-font-weight: bold;
+}
