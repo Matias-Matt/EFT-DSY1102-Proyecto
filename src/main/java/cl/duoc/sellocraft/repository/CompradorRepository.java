@@ -26,7 +26,7 @@ public class CompradorRepository {
 
     public void guardar(Comprador comprador) throws PersistenciaException, ValidacionException {
         if (comprador == null || comprador.getNombre() == null || comprador.getNombre().isBlank()) {
-            throw new ValidacionException("El nombre del comprador es obligatorio.");
+            throw new ValidacionException("El nombre es obligatorio.");
         }
         compradorDAO.insertar(comprador);
     }

@@ -48,7 +48,7 @@ public class OrdenSelloRepository {
 
     public void guardar(OrdenSello orden) throws PersistenciaException, ValidacionException {
         if (orden == null) {
-            throw new ValidacionException("La orden no puede ser nula.");
+            throw new ValidacionException("Error, no se puede guardar. La orden no puede ser nula.");
         }
         validarFormatoCodigo(orden.getCodigo());
         if (buscarPorCodigo(orden.getCodigo()) != null) {
@@ -60,7 +60,7 @@ public class OrdenSelloRepository {
 
     public void actualizar(OrdenSello orden, boolean pasaDeFinalizadaAActiva) throws PersistenciaException, ValidacionException {
         if (orden == null) {
-            throw new ValidacionException("La orden no puede ser nula.");
+            throw new ValidacionException("Error, no se puede actualizar.La orden no puede ser nula.");
         }
         validarFormatoCodigo(orden.getCodigo());
         if (pasaDeFinalizadaAActiva) {
@@ -75,7 +75,7 @@ public class OrdenSelloRepository {
 
     private void validarFormatoCodigo(String codigo) throws ValidacionException {
         if (codigo == null || !codigo.matches("^SEL-\\d{4}$")) {
-            throw new ValidacionException("El código debe tener el formato SEL-XXXX.");
+            throw new ValidacionException("El codigo no cumple con el formato (SEL-XXXX).");
         }
     }
 
