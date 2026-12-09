@@ -72,7 +72,9 @@ public class OrdenSelloMYSQLDAO implements OrdenSelloDAO {
                 psOrden.setString(4, orden.getEstado());
                 psOrden.setString(5, orden.getTipoSello());
                 psOrden.setInt(6, orden.getComprador().getIdComprador());
-                psOrden.executeUpdate();
+                if (psOrden.executeUpdate() != 1) {
+                    throw new SQLException("No se insertó la orden.");
+                }
 
                 try (ResultSet rs = psOrden.getGeneratedKeys()) {
                     if (rs.next()) {
@@ -89,14 +91,18 @@ public class OrdenSelloMYSQLDAO implements OrdenSelloDAO {
                     psManual.setInt(1, idGenerado);
                     psManual.setInt(2, manual.getCaracteres());
                     psManual.setString(3, manual.getMaterial());
-                    psManual.executeUpdate();
+                    if (psManual.executeUpdate() != 1) {
+                        throw new SQLException("No se insertó el detalle del sello manual.");
+                    }
                 }
             } else if (orden instanceof SelloAutomatico auto) {
                 try (PreparedStatement psAuto = conn.prepareStatement(sqlAuto)) {
                     psAuto.setInt(1, idGenerado);
                     psAuto.setString(2, auto.getTamano());
                     psAuto.setString(3, auto.getTinta());
-                    psAuto.executeUpdate();
+                    if (psAuto.executeUpdate() != 1) {
+                        throw new SQLException("No se insertó el detalle del sello automático.");
+                    }
                 }
             }
 

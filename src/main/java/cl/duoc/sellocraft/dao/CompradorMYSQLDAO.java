@@ -58,7 +58,9 @@ public class CompradorMYSQLDAO implements CompradorDAO {
             ps.setString(1, comprador.getCodigo());
             ps.setString(2, comprador.getNombre());
             ps.setString(3, comprador.getCorreo());
-            ps.executeUpdate();
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("No se insertó el comprador.");
+            }
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
