@@ -201,15 +201,24 @@ public class FormularioController {
             String codigo = txtCodigo.getText();
             Comprador comprador = cmbComprador.getValue();
             String descripcion = txtDescripcion.getText();
-            int unidades = spnUnidades.getValue();
+
+            Integer unidades = spnUnidades.getValue();
+            if (unidades == null) {
+                throw new ValidacionException("Las unidades son obligatorias (entre 1 y 100).");
+            }
+
             String estado = cmbEstado.getValue();
             int idOrden = (ordenEditar != null) ? ordenEditar.getIdOrden() : 0;
 
             OrdenSello ordenConstruida;
             if ("MANUAL".equals(cmbTipoSello.getValue())) {
+                Integer caracteres = spnCaracteres.getValue();
+                if (caracteres == null) {
+                    throw new ValidacionException("Los caracteres son obligatorios (entre 1 y 500).");
+                }
                 ordenConstruida = new SelloManual(
                         idOrden, codigo, descripcion, unidades, estado, comprador,
-                        spnCaracteres.getValue(), cmbMaterial.getValue()
+                        caracteres, cmbMaterial.getValue()
                 );
             } else {
                 ordenConstruida = new SelloAutomatico(
