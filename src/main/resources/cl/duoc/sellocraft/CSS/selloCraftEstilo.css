@@ -39,3 +39,12 @@
     -fx-text-fill: white;
     -fx-font-weight: bold;
 }
+.btn-nuevo {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.btn-eliminar {
+    -fx-background-color: #dc2626;
+    -fx-text-fill: white;
+}
