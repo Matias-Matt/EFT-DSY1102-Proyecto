@@ -3,6 +3,7 @@ package cl.duoc.sellocraft.repository;
 import cl.duoc.sellocraft.dao.OrdenSelloDAO;
 import cl.duoc.sellocraft.dao.OrdenSelloMYSQLDAO;
 import cl.duoc.sellocraft.dao.PersistenciaException;
+import cl.duoc.sellocraft.model.Comprador;
 import cl.duoc.sellocraft.model.OrdenSello;
 import cl.duoc.sellocraft.model.SelloManual;
 import cl.duoc.sellocraft.model.ValidacionException;
@@ -18,7 +19,11 @@ public class OrdenSelloRepository {
     private final OrdenSelloDAO ordenSelloDAO;
 
     public OrdenSelloRepository() {
-        this.ordenSelloDAO = new OrdenSelloMYSQLDAO();
+        this(new OrdenSelloMYSQLDAO());
+    }
+
+    public OrdenSelloRepository(OrdenSelloDAO ordenSelloDAO) {
+        this.ordenSelloDAO = ordenSelloDAO;
     }
 
     public List<OrdenSello> obtenerTodo() throws PersistenciaException {
@@ -42,6 +47,24 @@ public class OrdenSelloRepository {
         return ordenSelloDAO.buscarPorCodigo(codigo);
     }
 
+    // Sobrecarga de métodos (IE 1.2.1): búsqueda por código o por Comprador
+    public OrdenSello buscar(String codigo) throws PersistenciaException {
+        return ordenSelloDAO.buscarPorCodigo(codigo);
+    }
+
+    public List<OrdenSello> buscar(Comprador comprador) throws PersistenciaException {
+        List<OrdenSello> resultado = new ArrayList<>();
+        if (comprador == null) {
+            return resultado;
+        }
+        for (OrdenSello orden : obtenerTodo()) {
+            if (orden.getComprador().getIdComprador() == comprador.getIdComprador()) {
+                resultado.add(orden);
+            }
+        }
+        return resultado;
+    }
+
     public int contarActivasPorTipo(String tipoSello) throws PersistenciaException {
         return ordenSelloDAO.contarActivasPorTipo(tipoSello);
     }
@@ -58,15 +81,21 @@ public class OrdenSelloRepository {
         ordenSelloDAO.insertar(orden);
     }
 
-    public void actualizar(OrdenSello orden, boolean pasaDeFinalizadaAActiva) throws PersistenciaException, ValidacionException {
-        if (orden == null) {
-            throw new ValidacionException("Error, no se puede actualizar.La orden no puede ser nula.");
+    public void actualizar(OrdenSello ordenActualizada, OrdenSello ordenAnterior)
+            throws PersistenciaException, ValidacionException {
+        if (ordenActualizada == null || ordenAnterior == null) {
+            throw new ValidacionException("Error, no se puede actualizar. La orden no puede ser nula.");
         }
-        validarFormatoCodigo(orden.getCodigo());
-        if (pasaDeFinalizadaAActiva) {
-            validarCupoR3(orden);
+        validarFormatoCodigo(ordenActualizada.getCodigo());
+
+        boolean estabaActiva = !"Finalizada".equalsIgnoreCase(ordenAnterior.getEstado());
+        boolean quedaraActiva = !"Finalizada".equalsIgnoreCase(ordenActualizada.getEstado());
+        boolean cambioTipo = !ordenAnterior.getTipoSello().equalsIgnoreCase(ordenActualizada.getTipoSello());
+
+        if (quedaraActiva && (!estabaActiva || cambioTipo)) {
+            validarCupoR3(ordenActualizada);
         }
-        ordenSelloDAO.actualizar(orden);
+        ordenSelloDAO.actualizar(ordenActualizada);
     }
 
     public void eliminar(int idOrden) throws PersistenciaException {
@@ -75,7 +104,7 @@ public class OrdenSelloRepository {
 
     private void validarFormatoCodigo(String codigo) throws ValidacionException {
         if (codigo == null || !codigo.matches("^SEL-\\d{4}$")) {
-            throw new ValidacionException("El codigo no cumple con el formato (SEL-XXXX).");
+            throw new ValidacionException("El código no cumple con el formato (SEL-XXXX).");
         }
     }
 
