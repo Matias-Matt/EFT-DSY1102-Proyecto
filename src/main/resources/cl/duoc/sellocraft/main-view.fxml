@@ -6,7 +6,7 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="cl.duoc.sellocraft.controller.MainController"
-            stylesheets="@css/selloCraftEstilo.css" prefWidth="980" prefHeight="620">
+            stylesheets="@CSS/selloCraftEstilo.css" prefWidth="980" prefHeight="620">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="15" styleClass="header-bar">
@@ -26,6 +26,7 @@
                 <Label text="Filtrar por estado:"/>
                 <ComboBox fx:id="cmbFiltroEstado" prefWidth="160"/>
                 <Button text="Ver todas" onAction="#handleVerTodas"/>
+                <TextField fx:id="txtBuscar" promptText="Buscar por código o comprador..." prefWidth="240"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button text="+ Nueva Orden" onAction="#handleNuevaOrden"
                         style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;"/>

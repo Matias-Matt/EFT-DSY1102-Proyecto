@@ -92,4 +92,12 @@ public abstract class OrdenSello implements Resumible {
         }
         this.comprador = comprador;
     }
+    public boolean coincideCon(String texto, String estado) {
+        String textoEncontrar = texto == null ? "" : texto.trim().toLowerCase();
+        boolean porTexto = textoEncontrar.isEmpty()
+                || codigo.toLowerCase().contains(textoEncontrar)
+                || comprador.getNombre().toLowerCase().contains(textoEncontrar);
+        boolean porEstado = estado == null || "Todos".equals(estado) || estado.equalsIgnoreCase(this.estado);
+        return porTexto && porEstado;
+    }
 }
