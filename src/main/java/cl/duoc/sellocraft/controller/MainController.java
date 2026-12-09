@@ -7,6 +7,8 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -16,12 +18,12 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Optional;
 
 public class MainController {
 
     @FXML private Label lblCuposR3;
+    @FXML private TextField txtBuscar;
     @FXML private ComboBox<String> cmbFiltroEstado;
     @FXML private TableView<OrdenSello> tablaOrdenes;
     @FXML private TableColumn<OrdenSello, String> colCodigo;
@@ -38,9 +40,26 @@ public class MainController {
     @FXML
     public void initialize() {
         configurarTabla();
+
         cmbFiltroEstado.setItems(FXCollections.observableArrayList("Todos", "Pendiente", "En proceso", "Finalizada"));
         cmbFiltroEstado.setValue("Todos");
-        cmbFiltroEstado.setOnAction(e -> cargarOrdenes());
+
+
+        FilteredList<OrdenSello> ordenesFiltradas = new FilteredList<>(listaOrdenes, p -> true);
+
+        Runnable actualizarFiltro = () -> {
+            String texto = txtBuscar.getText();
+            String estado = cmbFiltroEstado.getValue();
+            ordenesFiltradas.setPredicate(orden -> orden.coincideCon(texto, estado));
+        };
+
+        txtBuscar.textProperty().addListener((obs, oldVal, newVal) -> actualizarFiltro.run());
+        cmbFiltroEstado.valueProperty().addListener((obs, oldVal, newVal) -> actualizarFiltro.run());
+
+        SortedList<OrdenSello> ordenesOrdenadas = new SortedList<>(ordenesFiltradas);
+        ordenesOrdenadas.comparatorProperty().bind(tablaOrdenes.comparatorProperty());
+        tablaOrdenes.setItems(ordenesOrdenadas);
+
         cargarOrdenes();
     }
 
@@ -53,16 +72,14 @@ public class MainController {
         colEstado.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getEstado()));
         colValor.setCellValueFactory(data -> new SimpleStringProperty(String.format("$%,d", data.getValue().calcularValor())));
 
-        colEstado.setCellFactory(column -> new TableCell<>() {
+
+        tablaOrdenes.setRowFactory(tv -> new TableRow<>() {
             @Override
-            protected void updateItem(String estado, boolean empty) {
-                super.updateItem(estado, empty);
+            protected void updateItem(OrdenSello orden, boolean empty) {
+                super.updateItem(orden, empty);
                 getStyleClass().removeAll("estado-pendiente", "estado-proceso", "estado-finalizada");
-                if (empty || estado == null) {
-                    setText(null);
-                } else {
-                    setText(estado);
-                    switch (estado) {
+                if (!empty && orden != null && orden.getEstado() != null) {
+                    switch (orden.getEstado()) {
                         case "Pendiente" -> getStyleClass().add("estado-pendiente");
                         case "En proceso" -> getStyleClass().add("estado-proceso");
                         case "Finalizada" -> getStyleClass().add("estado-finalizada");
@@ -70,15 +87,11 @@ public class MainController {
                 }
             }
         });
-
-        tablaOrdenes.setItems(listaOrdenes);
     }
 
     public void cargarOrdenes() {
         try {
-            String filtro = cmbFiltroEstado.getValue();
-            List<OrdenSello> ordenes = ordenRepository.filtrarPorEstado(filtro);
-            listaOrdenes.setAll(ordenes);
+            listaOrdenes.setAll(ordenRepository.obtenerTodo());
             actualizarContadorCupos();
         } catch (PersistenciaException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
@@ -95,6 +108,7 @@ public class MainController {
 
     @FXML
     private void handleVerTodas() {
+        txtBuscar.clear();
         cmbFiltroEstado.setValue("Todos");
         cargarOrdenes();
     }
@@ -156,10 +170,16 @@ public class MainController {
             FormularioController controller = loader.getController();
             controller.setOrdenEditar(ordenEditar);
 
+            Scene scene = new Scene(root);
+            var cssUrl = getClass().getResource("/cl/duoc/sellocraft/CSS/selloCraftEstilo.css");
+            if (cssUrl != null) {
+                scene.getStylesheets().add(cssUrl.toExternalForm());
+            }
+
             Stage stage = new Stage();
             stage.setTitle(ordenEditar == null ? "Nueva Orden de Sello" : "Editar Orden " + ordenEditar.getCodigo());
             stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setScene(new Scene(root));
+            stage.setScene(scene);
             stage.showAndWait();
 
             if (controller.isGuardadoExitoso()) {

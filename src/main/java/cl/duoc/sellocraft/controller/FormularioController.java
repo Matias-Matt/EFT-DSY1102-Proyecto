@@ -127,43 +127,64 @@ public class FormularioController {
     }
 
     private void recalcularValor() {
-        int unidades = spnUnidades.getValue() != null ? spnUnidades.getValue() : 1;
-        int total;
-        if ("MANUAL".equals(cmbTipoSello.getValue())) {
-            int caracteres = spnCaracteres.getValue() != null ? spnCaracteres.getValue() : 1;
-            int tarifa = "polímero".equals(cmbMaterial.getValue()) ? 150 : 50;
-            total = unidades * caracteres * tarifa;
-        } else {
-            int tarifa = "grande".equals(cmbTamano.getValue()) ? 3500 : 2000;
-            int recargo = "color".equals(cmbTinta.getValue()) ? 500 : 0;
-            total = unidades * (tarifa + recargo);
+        try {
+            int unidades = spnUnidades.getValue() != null ? spnUnidades.getValue() : 1;
+            Comprador tempComprador = new Comprador("ENT-0000", "Temporal", "temp@sellocraft.cl");
+            OrdenSello tempOrden;
+
+            if ("MANUAL".equals(cmbTipoSello.getValue())) {
+                int caracteres = spnCaracteres.getValue() != null ? spnCaracteres.getValue() : 1;
+                tempOrden = new SelloManual("SEL-0000", "Temporal", unidades, "Pendiente",
+                        tempComprador, caracteres, cmbMaterial.getValue());
+            } else {
+                tempOrden = new SelloAutomatico("SEL-0000", "Temporal", unidades, "Pendiente",
+                        tempComprador, cmbTamano.getValue(), cmbTinta.getValue());
+            }
+            lblValorEstimado.setText(String.format("Valor estimado: $%,d", tempOrden.calcularValor()));
+        } catch (ValidacionException e) {
+            lblValorEstimado.setText("Valor estimado: $0");
         }
-        lblValorEstimado.setText(String.format("Valor estimado: $%,d", total));
     }
 
     @FXML
     private void handleNuevoComprador() {
         Dialog<ButtonType> dlg = new Dialog<>();
         dlg.setTitle("Nuevo comprador");
-        TextField txtCod = new TextField(); txtCod.setPromptText("ENT-0001");
-        TextField txtNom = new TextField(); txtNom.setPromptText("Nombre");
-        TextField txtMail = new TextField(); txtMail.setPromptText("correo@ejemplo.cl");
-        dlg.getDialogPane().setContent(new VBox(8, txtCod, txtNom, txtMail));
+        dlg.setHeaderText("Registrar nuevo comprador");
+
+        var cssUrl = getClass().getResource("/cl/duoc/sellocraft/CSS/selloCraftEstilo.css");
+        if (cssUrl != null) {
+            dlg.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
+        }
+
+        TextField txtCod = new TextField();
+        txtCod.setPromptText("Código (Ej: ENT-0001)");
+        TextField txtNom = new TextField();
+        txtNom.setPromptText("Nombre completo o empresa");
+        TextField txtMail = new TextField();
+        txtMail.setPromptText("correo@ejemplo.cl");
+
+        dlg.getDialogPane().setContent(new VBox(8,
+                new Label("Código:"), txtCod,
+                new Label("Nombre:"), txtNom,
+                new Label("Correo:"), txtMail));
         dlg.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
-        if (dlg.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        if (dlg.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
         try {
             Comprador c = new Comprador(txtCod.getText(), txtNom.getText(), txtMail.getText());
             compradorRepository.guardar(c);
             cargarCompradores();
             cmbComprador.getItems().stream()
                     .filter(x -> x.getCodigo().equals(c.getCodigo()))
-                    .findFirst().ifPresent(cmbComprador::setValue);
+                    .findFirst()
+                    .ifPresent(cmbComprador::setValue);
         } catch (ValidacionException | PersistenciaException e) {
             mostrarError("No se pudo registrar el comprador", e.getMessage());
         }
     }
-
 
     @FXML
     private void handleGuardar() {
@@ -191,9 +212,7 @@ public class FormularioController {
             if (ordenEditar == null) {
                 ordenRepository.guardar(ordenConstruida);
             } else {
-                boolean pasaAActiva = "Finalizada".equalsIgnoreCase(ordenEditar.getEstado())
-                        && !"Finalizada".equalsIgnoreCase(estado);
-                ordenRepository.actualizar(ordenConstruida, pasaAActiva);
+                ordenRepository.actualizar(ordenConstruida, ordenEditar);
             }
 
             guardadoExitoso = true;

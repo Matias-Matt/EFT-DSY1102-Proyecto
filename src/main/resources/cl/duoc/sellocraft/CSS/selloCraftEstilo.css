@@ -2,15 +2,18 @@
     -fx-font-family: "Segoe UI", Arial, sans-serif;
     -fx-background-color: #f4f6f9;
 }
+
 .header-bar {
     -fx-background-color: #1e293b;
     -fx-padding: 14 20;
 }
+
 .header-title {
     -fx-text-fill: white;
     -fx-font-size: 20px;
     -fx-font-weight: bold;
 }
+
 .cupos-badge {
     -fx-background-color: #334155;
     -fx-text-fill: #f8fafc;
@@ -19,31 +22,51 @@
     -fx-font-weight: bold;
     -fx-font-size: 13px;
 }
-.estado-pendiente {
+
+.table-row-cell.estado-pendiente {
     -fx-background-color: #fef3c7;
-    -fx-text-fill: #92400e;
+}
+
+.table-row-cell.estado-pendiente .text {
+    -fx-fill: #92400e;
     -fx-font-weight: bold;
 }
-.estado-proceso {
+
+.table-row-cell.estado-proceso {
     -fx-background-color: #e0f2fe;
-    -fx-text-fill: #075985;
+}
+
+.table-row-cell.estado-proceso .text {
+    -fx-fill: #075985;
     -fx-font-weight: bold;
 }
-.estado-finalizada {
+
+.table-row-cell.estado-finalizada {
     -fx-background-color: #dcfce7;
-    -fx-text-fill: #166534;
+}
+
+.table-row-cell.estado-finalizada .text {
+    -fx-fill: #166534;
     -fx-font-weight: bold;
 }
+
+.table-view {
+    -fx-selection-bar: #1d4ed8;
+    -fx-selection-bar-non-focused: #3b82f6;
+}
+
 .btn-guardar {
     -fx-background-color: #16a34a;
     -fx-text-fill: white;
     -fx-font-weight: bold;
 }
+
 .btn-nuevo {
     -fx-background-color: #2563eb;
     -fx-text-fill: white;
     -fx-font-weight: bold;
 }
+
 .btn-eliminar {
     -fx-background-color: #dc2626;
     -fx-text-fill: white;
