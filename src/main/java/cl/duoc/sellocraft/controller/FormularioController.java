@@ -44,6 +44,7 @@ public class FormularioController {
 
         cmbEstado.setItems(FXCollections.observableArrayList(OrdenSello.ESTADOS_VALIDOS));
         cmbEstado.setValue("Pendiente");
+        cmbEstado.setDisable(true);
 
         cmbTipoSello.setItems(FXCollections.observableArrayList("MANUAL", "AUTOMATICO"));
         cmbTipoSello.setValue("MANUAL");
@@ -93,6 +94,7 @@ public class FormularioController {
         lblTituloFormulario.setText("Editar Orden " + orden.getCodigo());
         txtCodigo.setText(orden.getCodigo());
         txtCodigo.setDisable(true);
+        cmbEstado.setDisable(false);
         txtDescripcion.setText(orden.getDescripcion());
         spnUnidades.getValueFactory().setValue(orden.getCantidadUnidades());
         cmbEstado.setValue(orden.getEstado());

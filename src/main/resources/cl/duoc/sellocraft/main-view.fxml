@@ -6,7 +6,7 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="cl.duoc.sellocraft.controller.MainController"
-            stylesheets="@CSS/selloCraftEstilo.css" prefWidth="980" prefHeight="620">
+            stylesheets="@CSS/selloCraftEstilo.css" prefWidth="1040" prefHeight="620">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="15" styleClass="header-bar">
@@ -23,23 +23,26 @@
             </padding>
 
             <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label text="Filtrar por estado:"/>
-                <ComboBox fx:id="cmbFiltroEstado" prefWidth="160"/>
+                <Label text="Buscar:"/>
+                <TextField fx:id="txtBuscar" promptText="Código (SEL-...) o comprador..." prefWidth="220"/>
+                <Label text="Estado:"/>
+                <ComboBox fx:id="cmbFiltroEstado" prefWidth="140"/>
                 <Button text="Ver todas" onAction="#handleVerTodas"/>
-                <TextField fx:id="txtBuscar" promptText="Buscar por código o comprador..." prefWidth="240"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="+ Nueva Orden" onAction="#handleNuevaOrden" styleClass="btn-nuevo"/>
+                <Button text="+ Nueva Orden" onAction="#handleNuevaOrden"
+                        style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;"/>
                 <Button text="Editar" onAction="#handleEditarOrden"/>
                 <Button text="Ver Resumen" onAction="#handleVerResumen"/>
-                <Button text="Eliminar" onAction="#handleEliminarOrden" styleClass="btn-eliminar"/>
+                <Button text="Eliminar" onAction="#handleEliminarOrden"
+                        style="-fx-background-color: #dc2626; -fx-text-fill: white;"/>
             </HBox>
 
             <TableView fx:id="tablaOrdenes" VBox.vgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="colCodigo" text="Código" prefWidth="95"/>
                     <TableColumn fx:id="colTipo" text="Tipo" prefWidth="105"/>
-                    <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="240"/>
-                    <TableColumn fx:id="colComprador" text="Comprador" prefWidth="180"/>
+                    <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="250"/>
+                    <TableColumn fx:id="colComprador" text="Comprador" prefWidth="185"/>
                     <TableColumn fx:id="colUnidades" text="Unidades" prefWidth="80"/>
                     <TableColumn fx:id="colEstado" text="Estado" prefWidth="115"/>
                     <TableColumn fx:id="colValor" text="Total ($)" prefWidth="110"/>

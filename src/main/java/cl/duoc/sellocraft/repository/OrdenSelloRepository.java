@@ -47,7 +47,6 @@ public class OrdenSelloRepository {
         return ordenSelloDAO.buscarPorCodigo(codigo);
     }
 
-    // Sobrecarga de métodos (IE 1.2.1): búsqueda por código o por Comprador
     public OrdenSello buscar(String codigo) throws PersistenciaException {
         return ordenSelloDAO.buscarPorCodigo(codigo);
     }
@@ -72,6 +71,9 @@ public class OrdenSelloRepository {
     public void guardar(OrdenSello orden) throws PersistenciaException, ValidacionException {
         if (orden == null) {
             throw new ValidacionException("Error, no se puede guardar. La orden no puede ser nula.");
+        }
+        if (!"Pendiente".equals(orden.getEstado())) {
+            throw new ValidacionException("Toda solicitud nueva debe iniciar en estado Pendiente.");
         }
         validarFormatoCodigo(orden.getCodigo());
         if (buscarPorCodigo(orden.getCodigo()) != null) {
