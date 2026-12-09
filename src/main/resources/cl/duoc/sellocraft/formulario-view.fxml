@@ -24,7 +24,10 @@
         <TextField fx:id="txtCodigo" promptText="Ej: SEL-0007" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
         <Label text="Comprador:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="cmbComprador" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <HBox spacing="8" GridPane.rowIndex="1" GridPane.columnIndex="1">
+            <ComboBox fx:id="cmbComprador" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            <Button text="+ Nuevo" onAction="#handleNuevoComprador"/>
+        </HBox>
 
         <Label text="Descripción:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
         <TextField fx:id="txtDescripcion" promptText="Detalle del timbre o sello" GridPane.rowIndex="2" GridPane.columnIndex="1"/>

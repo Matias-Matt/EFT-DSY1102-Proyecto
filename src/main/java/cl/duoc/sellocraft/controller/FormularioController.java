@@ -8,6 +8,7 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class FormularioController {
@@ -138,6 +139,29 @@ public class FormularioController {
             total = unidades * (tarifa + recargo);
         }
         lblValorEstimado.setText(String.format("Valor estimado: $%,d", total));
+    }
+
+    @FXML
+    private void handleNuevoComprador() {
+        Dialog<ButtonType> dlg = new Dialog<>();
+        dlg.setTitle("Nuevo comprador");
+        TextField txtCod = new TextField(); txtCod.setPromptText("ENT-0001");
+        TextField txtNom = new TextField(); txtNom.setPromptText("Nombre");
+        TextField txtMail = new TextField(); txtMail.setPromptText("correo@ejemplo.cl");
+        dlg.getDialogPane().setContent(new VBox(8, txtCod, txtNom, txtMail));
+        dlg.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        if (dlg.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        try {
+            Comprador c = new Comprador(txtCod.getText(), txtNom.getText(), txtMail.getText());
+            compradorRepository.guardar(c);
+            cargarCompradores();
+            cmbComprador.getItems().stream()
+                    .filter(x -> x.getCodigo().equals(c.getCodigo()))
+                    .findFirst().ifPresent(cmbComprador::setValue);
+        } catch (ValidacionException | PersistenciaException e) {
+            mostrarError("No se pudo registrar el comprador", e.getMessage());
+        }
     }
 
     @FXML
