@@ -1,7 +1,6 @@
 package cl.duoc.sellocraft.repository;
 
 import cl.duoc.sellocraft.dao.CompradorDAO;
-import cl.duoc.sellocraft.dao.CompradorMYSQLDAO;
 import cl.duoc.sellocraft.dao.PersistenciaException;
 import cl.duoc.sellocraft.model.Comprador;
 import cl.duoc.sellocraft.model.ValidacionException;
@@ -12,9 +11,6 @@ public class CompradorRepository {
 
     private final CompradorDAO compradorDAO;
 
-    public CompradorRepository() {
-        this(new CompradorMYSQLDAO());
-    }
 
     public CompradorRepository(CompradorDAO compradorDAO) {
         this.compradorDAO = compradorDAO;

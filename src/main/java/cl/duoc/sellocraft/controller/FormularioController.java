@@ -31,8 +31,13 @@ public class FormularioController {
 
     @FXML private Label lblValorEstimado;
 
-    private final OrdenSelloRepository ordenRepository = new OrdenSelloRepository();
-    private final CompradorRepository compradorRepository = new CompradorRepository();
+    private final OrdenSelloRepository ordenRepository;
+    private final CompradorRepository compradorRepository;
+
+    public FormularioController(OrdenSelloRepository ordenRepository, CompradorRepository compradorRepository) {
+        this.ordenRepository = ordenRepository;
+        this.compradorRepository = compradorRepository;
+    }
 
     private OrdenSello ordenEditar;
     private boolean guardadoExitoso = false;
@@ -126,6 +131,8 @@ public class FormularioController {
         paneManual.setManaged(esManual);
         paneAutomatico.setVisible(!esManual);
         paneAutomatico.setManaged(!esManual);
+        paneManual.setDisable(!esManual);
+        paneAutomatico.setDisable(esManual);
     }
 
     private void recalcularValor() {

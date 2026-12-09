@@ -2,6 +2,7 @@ package cl.duoc.sellocraft.controller;
 
 import cl.duoc.sellocraft.dao.PersistenciaException;
 import cl.duoc.sellocraft.model.OrdenSello;
+import cl.duoc.sellocraft.repository.CompradorRepository;
 import cl.duoc.sellocraft.repository.OrdenSelloRepository;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -34,8 +35,14 @@ public class MainController {
     @FXML private TableColumn<OrdenSello, String> colEstado;
     @FXML private TableColumn<OrdenSello, String> colValor;
 
-    private final OrdenSelloRepository ordenRepository = new OrdenSelloRepository();
+    private final OrdenSelloRepository ordenRepository;
+    private final CompradorRepository compradorRepository;
     private final ObservableList<OrdenSello> listaOrdenes = FXCollections.observableArrayList();
+
+    public MainController(OrdenSelloRepository ordenRepository, CompradorRepository compradorRepository) {
+        this.ordenRepository = ordenRepository;
+        this.compradorRepository = compradorRepository;
+    }
 
     @FXML
     public void initialize() {
@@ -43,7 +50,6 @@ public class MainController {
 
         cmbFiltroEstado.setItems(FXCollections.observableArrayList("Todos", "Pendiente", "En proceso", "Finalizada"));
         cmbFiltroEstado.setValue("Todos");
-
 
         FilteredList<OrdenSello> ordenesFiltradas = new FilteredList<>(listaOrdenes, p -> true);
 
@@ -71,7 +77,6 @@ public class MainController {
         colUnidades.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().getCantidadUnidades()).asObject());
         colEstado.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getEstado()));
         colValor.setCellValueFactory(data -> new SimpleStringProperty(String.format("$%,d", data.getValue().calcularValor())));
-
 
         tablaOrdenes.setRowFactory(tv -> new TableRow<>() {
             @Override
@@ -165,6 +170,7 @@ public class MainController {
     private void abrirFormulario(OrdenSello ordenEditar) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/sellocraft/formulario-view.fxml"));
+            loader.setControllerFactory(tipo -> new FormularioController(ordenRepository, compradorRepository));
             Parent root = loader.load();
 
             FormularioController controller = loader.getController();

@@ -1,7 +1,6 @@
 package cl.duoc.sellocraft.repository;
 
 import cl.duoc.sellocraft.dao.OrdenSelloDAO;
-import cl.duoc.sellocraft.dao.OrdenSelloMYSQLDAO;
 import cl.duoc.sellocraft.dao.PersistenciaException;
 import cl.duoc.sellocraft.model.Comprador;
 import cl.duoc.sellocraft.model.OrdenSello;
@@ -17,10 +16,6 @@ public class OrdenSelloRepository {
     public static final int MAX_ACTIVAS_AUTOMATICO = 8;
 
     private final OrdenSelloDAO ordenSelloDAO;
-
-    public OrdenSelloRepository() {
-        this(new OrdenSelloMYSQLDAO());
-    }
 
     public OrdenSelloRepository(OrdenSelloDAO ordenSelloDAO) {
         this.ordenSelloDAO = ordenSelloDAO;
