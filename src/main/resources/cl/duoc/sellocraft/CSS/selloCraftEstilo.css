@@ -34,3 +34,8 @@
     -fx-text-fill: #166534;
     -fx-font-weight: bold;
 }
+.btn-guardar {
+    -fx-background-color: #16a34a;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
